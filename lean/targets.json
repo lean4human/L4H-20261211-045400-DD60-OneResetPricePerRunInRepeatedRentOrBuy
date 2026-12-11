@@ -24,6 +24,30 @@
           "value": "此问考察一条确定性在线规则能否在每个至少三段的会话中，把相对事后最优调度的加性损失控制在每段一个重置价格以内。"
         }
       },
+      "review": {
+        "boundary_cases": "An empty increment list is a one-call session with zero runs. Equal adjacent increments belong to the same run. Zero increments are allowed. The first and final calls are billed, with zero initial history and no cost after the final call.",
+        "correspondence": {
+          "conclusion": "For each positive price there exists one deterministic prefix rule whose cost is at most the comparator cost plus the product of the reset price and the number of runs on every qualifying session.",
+          "correspondence": "Each fixed horizon has finitely many Boolean schedules and at least the all-rent schedule, so a minimum-cost schedule exists. The additive inequality against every schedule is equivalent to the loss bound against a minimum-cost one.",
+          "definitions": "Definitions Two through Four specify finite sessions, maximal constant runs, Boolean schedules, incoming history, costs, deterministic prefix rules and loss against the hindsight optimum. The Lean definitions encode these objects by lists, Booleans and real costs.",
+          "hypotheses": "The reset price is a positive real number. The increment list is finite with nonnegative real entries and must have at least three maximal constant runs. Comparator schedules have one Boolean decision per call.",
+          "reviewer": "site-review-th4jdTxdQawHSYiSIMUxMt_-uov4bv6et0HJzLpqAIk",
+          "scope": "The first question allows arbitrary changes between runs and includes the equality case of three runs. Schiavo’s other questions separately concern the threshold rule on repeated increases, a joint two-run and competitive guarantee, and approximately constant runs.",
+          "source_statement": "The first question after Theorem Eighteen on page fifteen of Schiavo’s first arXiv version asks for one rule whose loss is at most the reset price times the number of runs on every session with at least three runs."
+        },
+        "dependencies": "The frozen target imports Mathlib for standard real and list operations and uses classical decidability of real equality when counting runs. The source interpretation uses Definitions Two through Four and the existence of a minimizer over finite Boolean schedules.",
+        "domains": "Prices, increments and costs are real, run counts and list lengths are natural, and decisions are Boolean. Every rule on nonnegative real prefixes extends to an arbitrary Boolean map on real lists because other prefixes never occur in a valid session.",
+        "evidence": {
+          "audit_sha256": "3576281c7d12a8754504477742f17f410c52363e739120136dc58d7811f88dc9",
+          "owner_pull_request": 1,
+          "proposal_sha256": "3dc19dc62f770fe175199ef8bf66e3e9ee3e8ed708703215e51fbafb54ca69c2"
+        },
+        "nonvacuity": "Three increments with values zero, one and zero yield a four-call session with exactly three runs for every positive reset price. The all-rent actions give a comparator of that horizon.",
+        "preparer": "site-publication-bb9905e7c877ff797f065a443a13c74ecef88a51",
+        "reviewer": "site-review-th4jdTxdQawHSYiSIMUxMt_-uov4bv6et0HJzLpqAIk",
+        "source_sha256": "27098565cd6ae0f102d2f258b50f0c86bbaf6152cedb230c31d5d11426f818c9",
+        "target_digest": "29db8a8e9cc5d033ff9552a06c8c8877cf3696c81c0ce19d7ff0ea5f35f35294"
+      },
       "source": {
         "authors": [
           "Vasco Schiavo"
@@ -34,7 +58,7 @@
         "revision": "bb9905e7c877ff797f065a443a13c74ecef88a51",
         "sha256": "27098565cd6ae0f102d2f258b50f0c86bbaf6152cedb230c31d5d11426f818c9"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "29db8a8e9cc5d033ff9552a06c8c8877cf3696c81c0ce19d7ff0ea5f35f35294"
     }
   }

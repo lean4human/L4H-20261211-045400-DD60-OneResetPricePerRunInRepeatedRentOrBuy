@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every real reset price $K>0$, does there exist a single deterministic online rule $\\pi_K$ such that every finite session $S$ with $P=P(S)\\ge 3$ runs satisfies",
+      "id": "price-and-rule",
+      "lean_fragment": "  ∀ K : ℝ, 0 < K →\n    ∃ rule : List ℝ → Bool,\n      ∀ (increments : List ℝ), (∀ a ∈ increments, 0 ≤ a) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A session has $T\\ge 1$ calls and a schedule-independent sequence $(a_1,\\ldots,a_{T-1})$ of nonnegative real increments. A run is a maximal contiguous block of equal increments. The empty sequence has zero runs. For a nonempty sequence the run count is",
+      "id": "session-and-actions",
+      "lean_fragment": "      ∀ (increments : List ℝ), (∀ a ∈ increments, 0 ≤ a) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A session has $T\\ge 1$ calls and a schedule-independent sequence $(a_1,\\ldots,a_{T-1})$ of nonnegative real increments. A run is a maximal contiguous block of equal increments. The empty sequence has zero runs. For a nonempty sequence the run count is\n$$P(S)=1+\\#\\{t\\in\\{2,\\ldots,T-1\\}:a_t\\ne a_{t-1}\\}.$$",
+      "id": "maximal-runs",
+      "lean_fragment": "  let runCount := fun (increments : List ℝ) =>\n    match increments with\n    | [] => 0\n    | _ :: rest =>\n      (increments.zip rest).foldl\n        (fun (runs : ℕ) (rates : ℝ × ℝ) =>\n          runs + @ite ℕ (rates.1 = rates.2) (Classical.propDecidable _) 0 1) 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A schedule is $r=(r_1,\\ldots,r_T)\\in\\{0,1\\}^T$, where $r_t=1$ means reset at call $t$. The incoming history and total cost are\n$$h_1=0,\\qquad h_{t+1}=(1-r_t)h_t+a_t\\quad(1\\le t<T),\\qquad C_r(S)=\\sum_{t=1}^T(h_t+r_t K).$$",
+      "id": "cost-and-reset-timing",
+      "lean_fragment": "  let bill := fun (K history : ℝ) (reset : Bool) =>\n    history + (if reset then K else 0)\n  let sessionCost := fun (K : ℝ) (increments : List ℝ)\n      (first : Bool) (later : List Bool) =>\n    bill K 0 first +\n      (increments.zip later).foldr\n        (fun (step : ℝ × Bool) (remaining : ℝ → ℝ) (carry : ℝ) =>\n          let history := carry + step.1\n          bill K history step.2 + remaining (if step.2 then 0 else history))\n        (fun _ : ℝ => 0) 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each call pays the full incoming history, including on a reset or on the final call. After payment, the reset clears that history and the increment is appended if there is another call. The rule uses only the visible prefix $(a_1,\\ldots,a_{t-1})$ to choose $r_t$, with the empty prefix at the first call. It can depend on $K$. It receives no advance information about the horizon or the runs.",
+      "id": "online-prefix",
+      "lean_fragment": "  let actions := fun (rule : List ℝ → Bool) (increments : List ℝ) =>\n    List.ofFn fun i : Fin increments.length => rule (increments.take (i.val + 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Here $r^{\\pi_K}$ is the schedule induced by the rule, and $r^\\star$ is any minimum-cost schedule chosen with hindsight. The same rule must meet the bound for all eligible sessions and all their run counts.",
+      "id": "offline-comparators",
+      "lean_fragment": "          ∀ (first : Bool) (later : List Bool), later.length = increments.length →\n            sessionCost K increments (rule []) (actions rule increments) ≤\n              sessionCost K increments first later + (P : ℝ) * K",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every real reset price $K>0$, does there exist a single deterministic online rule $\\pi_K$ such that every finite session $S$ with $P=P(S)\\ge 3$ runs satisfies\n$$C_{r^{\\pi_K}}(S)-C_{r^\\star}(S)\\le P K?$$\nHere $r^{\\pi_K}$ is the schedule induced by the rule, and $r^\\star$ is any minimum-cost schedule chosen with hindsight. The same rule must meet the bound for all eligible sessions and all their run counts.",
+      "id": "additive-guarantee",
+      "lean_fragment": "        let P := runCount increments\n        3 ≤ P →\n          ∀ (first : Bool) (later : List Bool), later.length = increments.length →\n            sessionCost K increments (rule []) (actions rule increments) ≤\n              sessionCost K increments first later + (P : ℝ) * K",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-bb9905e7c877ff797f065a443a13c74ecef88a51",
+  "reading": {
+    "en": {
+      "contribution": "The proposition formalizes the first open question at the end of Section Five, subsection B. For each positive real reset price, a single deterministic prefix rule must meet the additive guarantee on every finite session with at least three runs.",
+      "credit": "Vasco Schiavo posed this question in the first arXiv version of his November 2026 paper. He proved the sharp bound for the ordinary threshold rule and a separate bound for the drop-aware rule. For the latter bound, decreases count once and increases count twice, with a base charge of one reset price.",
+      "motivation": "An online rule must decide when to reset while the rate of history growth changes. Schiavo asks whether one reset price per run covers the extra cost relative to the hindsight optimum, even when the session mixes increases and decreases.",
+      "statement": "For every real reset price $K>0$, does there exist a single deterministic online rule $\\pi_K$ such that every finite session $S$ with $P=P(S)\\ge 3$ runs satisfies\n$$C_{r^{\\pi_K}}(S)-C_{r^\\star}(S)\\le P K?$$\nHere $r^{\\pi_K}$ is the schedule induced by the rule, and $r^\\star$ is any minimum-cost schedule chosen with hindsight. The same rule must meet the bound for all eligible sessions and all their run counts.",
+      "title": "One reset price per run in repeated rent-or-buy"
+    },
+    "zh": {
+      "contribution": "命题形式化论文第五节 B 小节末尾的第一项开放问题。对每个正实数重置价格，须有一条统一的确定性前缀规则，在每个至少三段的有限会话中满足所求加性界。",
+      "credit": "Vasco Schiavo 在二〇二六年十一月论文的 arXiv 第一版提出此问。他证明了普通阈值规则的最优加性界，也给出感知下降规则的加性界。后者由一个重置价格作为基础，每次下降再计一个，每次上升再计两个。",
+      "motivation": "在线规则必须在历史增长速率不断变化时决定是否重置。Schiavo 询问，即使会话既有上升也有下降，相对事后最优调度的额外成本能否控制在每段一个重置价格以内。",
+      "statement": "对每个实数重置价格 $K>0$，是否存在一条确定性在线规则 $\\pi_K$，使得每个具有 $P=P(S)\\ge 3$ 段的有限会话 $S$ 都满足\n$$C_{r^{\\pi_K}}(S)-C_{r^\\star}(S)\\le P K?$$\n其中 $r^{\\pi_K}$ 是该规则产生的调度，$r^\\star$ 是预先知道整个会话时选出的任一成本最小调度。对所有满足条件的会话及其段数，都必须使用同一条规则。",
+      "title": "重复租买中每段一个重置价格的加性界"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-045400-DD60-OneResetPricePerRunInRepeatedRentOrBuy",
+  "review_scope": {
+    "boundary_cases": "An empty increment list is a one-call session with zero runs. Equal adjacent increments belong to the same run. Zero increments are allowed. The first and final calls are billed, with zero initial history and no cost after the final call.",
+    "correspondence": {
+      "conclusion": "For each positive price there exists one deterministic prefix rule whose cost is at most the comparator cost plus the product of the reset price and the number of runs on every qualifying session.",
+      "correspondence": "Each fixed horizon has finitely many Boolean schedules and at least the all-rent schedule, so a minimum-cost schedule exists. The additive inequality against every schedule is equivalent to the loss bound against a minimum-cost one.",
+      "definitions": "Definitions Two through Four specify finite sessions, maximal constant runs, Boolean schedules, incoming history, costs, deterministic prefix rules and loss against the hindsight optimum. The Lean definitions encode these objects by lists, Booleans and real costs.",
+      "hypotheses": "The reset price is a positive real number. The increment list is finite with nonnegative real entries and must have at least three maximal constant runs. Comparator schedules have one Boolean decision per call.",
+      "reviewer": "site-review-th4jdTxdQawHSYiSIMUxMt_-uov4bv6et0HJzLpqAIk",
+      "scope": "The first question allows arbitrary changes between runs and includes the equality case of three runs. Schiavo’s other questions separately concern the threshold rule on repeated increases, a joint two-run and competitive guarantee, and approximately constant runs.",
+      "source_statement": "The first question after Theorem Eighteen on page fifteen of Schiavo’s first arXiv version asks for one rule whose loss is at most the reset price times the number of runs on every session with at least three runs."
+    },
+    "dependencies": "The frozen target imports Mathlib for standard real and list operations and uses classical decidability of real equality when counting runs. The source interpretation uses Definitions Two through Four and the existence of a minimizer over finite Boolean schedules.",
+    "domains": "Prices, increments and costs are real, run counts and list lengths are natural, and decisions are Boolean. Every rule on nonnegative real prefixes extends to an arbitrary Boolean map on real lists because other prefixes never occur in a valid session.",
+    "nonvacuity": "Three increments with values zero, one and zero yield a four-call session with exactly three runs for every positive reset price. The all-rent actions give a comparator of that horizon.",
+    "preparer": "site-publication-bb9905e7c877ff797f065a443a13c74ecef88a51",
+    "reviewer": "site-review-th4jdTxdQawHSYiSIMUxMt_-uov4bv6et0HJzLpqAIk",
+    "source_sha256": "27098565cd6ae0f102d2f258b50f0c86bbaf6152cedb230c31d5d11426f818c9",
+    "target_digest": "29db8a8e9cc5d033ff9552a06c8c8877cf3696c81c0ce19d7ff0ea5f35f35294"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Vasco Schiavo"
+    ],
+    "locator": "First of four open questions at the end of Section Five, subsection B, on PDF page fifteen. Model in Definitions Two through Four in Section Two, on PDF pages three and four.",
+    "path": "README.md",
+    "prior_credit": "Vasco Schiavo posed the question. His main theorem gives the sharp bound for the ordinary threshold rule, and Theorem Fifteen gives a bound for the drop-aware rule that charges increases and decreases differently. Vasco Schiavo 提出此问，并在主定理中给出普通阈值规则的最优加性界，在定理十五中证明分别计入增量上升和下降的界。",
+    "revision": "bb9905e7c877ff797f065a443a13c74ecef88a51",
+    "sha256": "27098565cd6ae0f102d2f258b50f0c86bbaf6152cedb230c31d5d11426f818c9"
+  },
+  "source_digest": "27098565cd6ae0f102d2f258b50f0c86bbaf6152cedb230c31d5d11426f818c9",
+  "sources": {
+    "README.md": {
+      "sha256": "27098565cd6ae0f102d2f258b50f0c86bbaf6152cedb230c31d5d11426f818c9"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  let bill := fun (K history : ℝ) (reset : Bool) =>\n    history + (if reset then K else 0)\n  let sessionCost := fun (K : ℝ) (increments : List ℝ)\n      (first : Bool) (later : List Bool) =>\n    bill K 0 first +\n      (increments.zip later).foldr\n        (fun (step : ℝ × Bool) (remaining : ℝ → ℝ) (carry : ℝ) =>\n          let history := carry + step.1\n          bill K history step.2 + remaining (if step.2 then 0 else history))\n        (fun _ : ℝ => 0) 0\n  let actions := fun (rule : List ℝ → Bool) (increments : List ℝ) =>\n    List.ofFn fun i : Fin increments.length => rule (increments.take (i.val + 1))\n  let runCount := fun (increments : List ℝ) =>\n    match increments with\n    | [] => 0\n    | _ :: rest =>\n      (increments.zip rest).foldl\n        (fun (runs : ℕ) (rates : ℝ × ℝ) =>\n          runs + @ite ℕ (rates.1 = rates.2) (Classical.propDecidable _) 0 1) 1\n  ∀ K : ℝ, 0 < K →\n    ∃ rule : List ℝ → Bool,\n      ∀ (increments : List ℝ), (∀ a ∈ increments, 0 ≤ a) →\n        let P := runCount increments\n        3 ≤ P →\n          ∀ (first : Bool) (later : List Bool), later.length = increments.length →\n            sessionCost K increments (rule []) (actions rule increments) ≤\n              sessionCost K increments first later + (P : ℝ) * K\n",
+    "state": "preparing",
+    "target_digest": "29db8a8e9cc5d033ff9552a06c8c8877cf3696c81c0ce19d7ff0ea5f35f35294"
+  },
+  "target_id": "proposition"
+}
