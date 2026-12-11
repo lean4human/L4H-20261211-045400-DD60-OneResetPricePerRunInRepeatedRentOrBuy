@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-045400-DD60-OneResetPricePerRunInRepeatedRentOrBuy",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every real reset price $K>0$, does there exist a single deterministic online rule $\\pi_K$ such that every finite session $S$ with $P=P(S)\\ge 3$ runs satisfies\n$$C_{r^{\\pi_K}}(S)-C_{r^\\star}(S)\\le P K?$$\nHere $r^{\\pi_K}$ is the schedule induced by the rule, and $r^\\star$ is any minimum-cost schedule chosen with hindsight. The same rule must meet the bound for all eligible sessions and all their run counts.",
+          "title": "One reset price per run in repeated rent-or-buy",
+          "value": "The question asks whether one deterministic online rule can guarantee additive loss of at most one reset price per run against the optimum with hindsight on every session with at least three runs."
+        },
+        "zh": {
+          "statement": "对每个实数重置价格 $K>0$，是否存在一条确定性在线规则 $\\pi_K$，使得每个具有 $P=P(S)\\ge 3$ 段的有限会话 $S$ 都满足\n$$C_{r^{\\pi_K}}(S)-C_{r^\\star}(S)\\le P K?$$\n其中 $r^{\\pi_K}$ 是该规则产生的调度，$r^\\star$ 是预先知道整个会话时选出的任一成本最小调度。对所有满足条件的会话及其段数，都必须使用同一条规则。",
+          "title": "重复租买中每段一个重置价格的加性界",
+          "value": "此问考察一条确定性在线规则能否在每个至少三段的会话中，把相对事后最优调度的加性损失控制在每段一个重置价格以内。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Vasco Schiavo"
+        ],
+        "locator": "First of four open questions at the end of Section Five, subsection B, on PDF page fifteen. Model in Definitions Two through Four in Section Two, on PDF pages three and four.",
+        "path": "README.md",
+        "prior_credit": "Vasco Schiavo posed the question. His main theorem gives the sharp bound for the ordinary threshold rule, and Theorem Fifteen gives a bound for the drop-aware rule that charges increases and decreases differently. Vasco Schiavo 提出此问，并在主定理中给出普通阈值规则的最优加性界，在定理十五中证明分别计入增量上升和下降的界。",
+        "revision": "bb9905e7c877ff797f065a443a13c74ecef88a51",
+        "sha256": "27098565cd6ae0f102d2f258b50f0c86bbaf6152cedb230c31d5d11426f818c9"
+      },
+      "state": "preparing",
+      "target_digest": "29db8a8e9cc5d033ff9552a06c8c8877cf3696c81c0ce19d7ff0ea5f35f35294"
+    }
+  }
 }
