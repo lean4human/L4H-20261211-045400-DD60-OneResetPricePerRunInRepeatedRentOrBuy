@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Zero is excluded as a reset price. The rule still has a first-call decision determined by the empty prefix.",
+      "clause": "price-and-rule",
+      "conclusion": "The chosen rule is shared by all eligible sessions and all comparators on those sessions at the given price.",
+      "definitions": "The reset price is fixed throughout a session, and the rule is a Boolean function on the visible increment list.",
+      "dependencies": "Definitions Three and Four supply the price and rule, with the order of the rule and session quantifiers coming from the first question.",
+      "hypotheses": "Every real price strictly greater than zero is admitted and the session condition is applied after the rule has been chosen.",
+      "nonvacuity": "Price one and the list with entries zero, one and zero satisfy the price and session restrictions.",
+      "quantifiers": "Lean quantifies over real prices first, then chooses one rule before ranging over increment lists and comparator schedules.",
+      "scope_and_credit": "The first question at the end of Schiavo’s Section Five, subsection B asks for this uniform rule for the fixed price of the model.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty list encodes one call. For exactly three runs the shortest horizon has four calls, and zero entries are allowed.",
+      "clause": "session-and-actions",
+      "conclusion": "Every schedule on a qualifying call horizon is compared using the same schedule-independent input growth.",
+      "definitions": "The horizon is one more than the list length. The same increment list is supplied to both cost computations, independently of their schedules.",
+      "dependencies": "Definition Two gives the list length, the real domain and the call convention. The first and later actions in Lean account for all calls.",
+      "hypotheses": "Every increment is a nonnegative real. There is no hypothesis that the increments are positive, monotone or bounded.",
+      "nonvacuity": "The list with entries zero, one and zero is valid nonnegative growth with a decrease as well as an increase.",
+      "quantifiers": "Lean ranges over every finite real list and separately requires every member of that list to be nonnegative.",
+      "scope_and_credit": "These are the session hypotheses from Vasco Schiavo’s model in Section Two, applied to his first question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "One increment gives one run, a constant nonempty list gives one run, and a change in either direction starts the next run.",
+      "clause": "maximal-runs",
+      "conclusion": "The computed natural number is exactly the count of maximal constant blocks in the source and is used both for eligibility and for the allowance.",
+      "definitions": "The empty list has count zero. For a nonempty list, zipping the list with its tail pairs adjacent entries, and the fold adds one for each unequal pair to the initial one.",
+      "dependencies": "Definition Two supplies the adjacent-change formula. The explicit classical decision on real equality implements the cases of the fold.",
+      "hypotheses": "The fold uses equality of real increments. The nonnegative increment condition is separate, and zero can be the rate of a run.",
+      "nonvacuity": "The list with entries zero, zero, one and zero has exactly three runs, including an equal adjacent pair that adds no run.",
+      "quantifiers": "The count is computed on each finite increment list under the universal session quantifier.",
+      "scope_and_credit": "The count follows Schiavo’s exact-run definition. The fourth question concerns a perturbation model with separate reference increments.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A reset call still pays the full rent. The final action is charged and the terminal continuation returns zero, so there is no appended increment or post-session charge.",
+      "clause": "cost-and-reset-timing",
+      "conclusion": "The fold computes the sum of full incoming rents and reset prices, as prescribed by the source recurrence for the same schedule.",
+      "definitions": "The fold charges the first call at zero history. Each later step adds the preceding increment to carry, pays the resulting history and any reset price, then passes zero carry after a reset or that history otherwise.",
+      "dependencies": "Definition Three gives the recurrence and payment order. The continuation threads the carry, and Boolean true represents a reset.",
+      "hypotheses": "The later actions pair with the increments. The comparator length condition pairs them all, and the online construction produces that length by its finite indexing.",
+      "nonvacuity": "On an input starting with increment one, a reset at the second call charges one plus the price, regardless of whether later calls remain.",
+      "quantifiers": "The same cost expression applies at each positive price to any complete Boolean schedule for the given increment list.",
+      "scope_and_credit": "This is Schiavo’s Definition Three cost convention. His alternate discretization discussed in Remark Ten has a different charge on reset calls.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The last call sees all prior increments. A one-call session has the empty-prefix action and no later actions.",
+      "clause": "online-prefix",
+      "conclusion": "Identical visible prefixes give identical actions under the same rule and price, including in sessions with different horizons.",
+      "definitions": "The first action uses the empty list. The entry indexed by a zero-based position uses the prefix ending at that increment and determines the next call’s action.",
+      "dependencies": "Definition Four identifies the action with evaluation on the first increments already observed, with the call index one larger than the prefix length.",
+      "hypotheses": "Each valid visible prefix has nonnegative real entries. No horizon, run count, rate changes yet to occur or comparator actions are supplied to the rule.",
+      "nonvacuity": "The four-call sessions with increment lists zero, one, zero and zero, one, two share their first three actions at a fixed price.",
+      "quantifiers": "One rule is chosen for the price and used at every call of every eligible session, before the session and comparator quantifiers.",
+      "scope_and_credit": "Determinism and prefix information are the rule model in Schiavo’s paper and apply without imposing a particular policy.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "There may be several optimal schedules and all have the same cost. In the empty-list model the later action list is empty and the first action remains a Boolean.",
+      "clause": "offline-comparators",
+      "conclusion": "The minimum-cost schedule is one of the comparators. Conversely, a bound against its cost yields one against every comparator, which has cost at least that minimum.",
+      "definitions": "The independent first action and the later list represent exactly the complete schedules of the fixed session, whose Boolean schedule space is finite and nonempty.",
+      "dependencies": "Definitions Three and Four give the minimizer and define loss against it. The comparison uses monotonicity of addition in the comparator cost.",
+      "hypotheses": "The comparator shares the original session and price and may choose its actions with full hindsight. Equality of lengths prevents list truncation.",
+      "nonvacuity": "Every call horizon has an all-rent schedule. A qualifying four-call session has sixteen Boolean schedules, so taking their minimum is meaningful.",
+      "quantifiers": "Lean tests every Boolean first action and every Boolean list of later actions having the same length as the increment list.",
+      "scope_and_credit": "The hindsight optimum belongs to Schiavo’s original objective and the comparison keeps the full offline schedule class.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Exactly three runs are included. Equal costs at the bound are permitted, and the final call remains part of both costs.",
+      "clause": "additive-guarantee",
+      "conclusion": "Adding the comparator cost to both sides of the source loss inequality yields the Lean direction, with the online cost on the left and the comparator cost plus one price per run on the right.",
+      "definitions": "Online cost uses the rule-induced actions on the visible prefixes. Offline cost is that of a freely chosen schedule on the same session.",
+      "dependencies": "The run count from Definition Two and the costs and loss from Definitions Three and Four give the inequality in question one on page fifteen.",
+      "hypotheses": "The additive guarantee is gated by at least three maximal runs. Both increases and decreases are allowed with no additional restriction.",
+      "nonvacuity": "The increment list zero, one and zero activates the guard and gives an allowance of three reset prices against each of its comparators.",
+      "quantifiers": "After choosing one rule for each positive price, the target requires the bound on every nonnegative increment list with at least three runs and against every full comparator schedule.",
+      "scope_and_credit": "Vasco Schiavo poses the first question. The fixed Trureturing theorem addresses his separate third question with a two-run additive guarantee and global competitiveness.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "3dc19dc62f770fe175199ef8bf66e3e9ee3e8ed708703215e51fbafb54ca69c2",
+  "repository": "lean4human/L4H-20261211-045400-DD60-OneResetPricePerRunInRepeatedRentOrBuy",
+  "reviewer_operation": "site-review-th4jdTxdQawHSYiSIMUxMt_-uov4bv6et0HJzLpqAIk",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The first question following Theorem Eighteen in Schiavo’s first arXiv version is the complete standalone question captured here. Definitions Two through Four recover the allowed finite nonnegative growth, the maximal constant run count, the price, the full per-call cost, the deterministic prefix rule and the hindsight benchmark. For every fixed positive price the rule must work on all sessions with at least three runs, including mixed increases and decreases. The finite nonempty Boolean schedule space contains an optimum, so rewriting the loss bound as an additive comparison against every full schedule preserves both directions. The neighboring questions have independent scopes and the fixed declaration for the third question has a different additive domain.",
+  "source_digest": "27098565cd6ae0f102d2f258b50f0c86bbaf6152cedb230c31d5d11426f818c9",
+  "target_id": "proposition"
+}
