@@ -24,6 +24,30 @@
           "value": "此问考察一条确定性在线规则能否在每个至少三段的会话中，把相对事后最优调度的加性损失控制在每段一个重置价格以内。"
         }
       },
+      "review": {
+        "boundary_cases": "The empty increment list has zero runs, a nonempty constant list has one run, and the guarantee starts at three runs. The first and last calls are both billed under the stated timing.",
+        "correspondence": {
+          "conclusion": "For each fixed price there exists one deterministic prefix rule whose cost is at most the offline minimum plus the number of runs times the price.",
+          "correspondence": "The finite nonempty set of action vectors contains an offline minimizer. Quantifying over all action vectors is therefore equivalent to comparing with the offline minimum.",
+          "definitions": "Definitions Two through Four give finite nonnegative increment lists, maximal constant runs, reset schedules, incoming histories, full costs and deterministic prefix rules.",
+          "hypotheses": "The reset price is positive, the growth sequence is independent of the schedule and has nonnegative real entries, and the session has at least three runs.",
+          "reviewer": "site-review-eYrIWSHhGBLccRomUtrq4fE6_SNLsBam2MKVSVT0DMM",
+          "scope": "The single rule chosen for a price covers all eligible run counts and all patterns of increases and decreases. The original question permits either a proof or a disproof of this existence claim.",
+          "source_statement": "Vasco Schiavo asks in the first of four open questions at the end of Section Five, subsection B, whether some rule loses at most one reset price per run on every session with at least three runs."
+        },
+        "dependencies": "The statement uses the source model in Definitions Two through Four and real arithmetic and finite list operations from Mathlib. The correspondence uses existence of a minimum over finitely many schedules.",
+        "domains": "Prices, increments, histories and costs are real. The horizon and the number of runs are natural numbers. Each call uses a Boolean reset decision.",
+        "evidence": {
+          "audit_sha256": "344ff628d0fcf75b6b50c9ff7ee5cdd391fff8d634f551f602a5e27e93984f3f",
+          "owner_pull_request": 2,
+          "proposal_sha256": "1873b20630ee33ee2dc966cd42db16282b8dbded7f24b673995f0ce7d07f5310"
+        },
+        "nonvacuity": "A positive price together with the increment list consisting of zero, one and zero gives an eligible four-call session. The all-keep vector is an admissible comparator.",
+        "preparer": "site-publication-822d99a60c8b26357c52b33c45dfa835bf009a02",
+        "reviewer": "site-review-eYrIWSHhGBLccRomUtrq4fE6_SNLsBam2MKVSVT0DMM",
+        "source_sha256": "49c7f426ef186a4f414fd0d42745f8425760b50c160c2089d13f3c995e61a3c7",
+        "target_digest": "407f4afc4a5281977f25387d1e50479dede9e0281173555e4fbfecc7eadaaca2"
+      },
       "source": {
         "authors": [
           "Vasco Schiavo"
@@ -34,7 +58,7 @@
         "revision": "822d99a60c8b26357c52b33c45dfa835bf009a02",
         "sha256": "49c7f426ef186a4f414fd0d42745f8425760b50c160c2089d13f3c995e61a3c7"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "407f4afc4a5281977f25387d1e50479dede9e0281173555e4fbfecc7eadaaca2"
     }
   }

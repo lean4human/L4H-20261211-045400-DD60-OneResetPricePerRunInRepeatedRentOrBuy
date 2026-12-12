@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Prices can be any strictly positive real, and the rule must define the action on the empty prefix used at the first call.",
+      "clause": "price-and-rule",
+      "conclusion": "Once chosen for its price, the rule must serve every eligible session, and the proposition asks for its existence.",
+      "definitions": "A function from lists of reals to Booleans represents a deterministic action on each visible increment prefix.",
+      "dependencies": "Definition Three fixes the price for all calls, and Definition Four specifies the deterministic rule domain and action set.",
+      "hypotheses": "The positivity premise is exactly the fixed reset price assumption in Definition Three. The rule can depend on that price.",
+      "nonvacuity": "Positive prices exist and every eligible finite session has an initial call on which the chosen rule is evaluated.",
+      "quantifiers": "Every positive real price precedes the choice of a single rule, and the universal session quantifier lies inside that choice.",
+      "scope_and_credit": "This quantifier order formalizes Vasco Schiavo’s first question on page fifteen using his model on pages three and four.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty list gives one call. A singleton increment gives two calls. The run threshold later restricts eligible inputs.",
+      "clause": "session-domain",
+      "conclusion": "Each finite increment list fixes the call horizon and supplies the same sequence to the online and comparator cost functions.",
+      "definitions": "A list with a given length represents one more call than its length. The single list is shared by the online and offline costs.",
+      "dependencies": "Definition Two identifies sessions with such lists. Definition Three gives one independently selectable reset action per call.",
+      "hypotheses": "The only elementwise assumption is nonnegativity, which allows zero, arbitrary real rates and either direction of change.",
+      "nonvacuity": "The list consisting of zero, one and zero represents a four-call session with three runs and satisfies the elementwise premise.",
+      "quantifiers": "The target ranges over every finite increment list after the price and rule are fixed. Every element is required to be nonnegative.",
+      "scope_and_credit": "These are the sessions of Schiavo’s original model. The lower bound on the number of runs is applied separately in his first question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A nonempty constant list gives one run and a singleton change gives two runs. Exactly three runs meet the threshold.",
+      "clause": "maximal-runs",
+      "conclusion": "The natural count increases by one exactly at a change and enters the proposition through the minimum of three and the additive allowance.",
+      "definitions": "The empty case gives zero. For a nonempty list, zipping the list with its tail gives each consecutive pair once, and the fold starts at one.",
+      "dependencies": "Definition Two on page three specifies the adjacent index range. The return type annotation fixes the accumulator and count as natural numbers.",
+      "hypotheses": "Equality of real rates is the test for remaining within a run. Both strict increases and strict decreases start a new run.",
+      "nonvacuity": "Zero followed by one and then zero produces three runs, even though the first and third rates coincide.",
+      "quantifiers": "For each session, the natural run count is determined by its increments before any comparator is selected.",
+      "scope_and_credit": "The frozen count follows Schiavo’s maximal constant runs, including runs whose common growth rate is zero.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first action has zero incoming history. The final call still pays the full bill, and the base case adds zero after it.",
+      "clause": "cost-and-reset-timing",
+      "conclusion": "Every call contributes its incoming history and an extra reset price exactly when its action resets. This yields the sum from Definition Three.",
+      "definitions": "The fold returns a function of the retained history. It adds the next increment to that carry, bills the resulting incoming history, and retains it only on a keep action.",
+      "dependencies": "The cost is the paper’s Definition Three, which appends each increment after the prior call’s billing and possible clearing.",
+      "hypotheses": "Initial history is zero. The comparator length condition and the construction of online actions ensure all increments are paired with calls.",
+      "nonvacuity": "On the four-call session with increments zero, one and zero, the keep schedule pays incoming histories zero, zero, one and one.",
+      "quantifiers": "For each session and action vector, the same cost function evaluates the first call and then every remaining call in order.",
+      "scope_and_credit": "The frozen target uses Schiavo’s full-history cost. The alternative acknowledgment timing in Remark Ten concerns a different cost convention.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The last action reads the entire list of increments available at that call, with no separate indication that the call is final.",
+      "clause": "online-prefix",
+      "conclusion": "Whenever two sessions agree on a prefix, the deterministic rule yields the same action for that prefix in both sessions.",
+      "definitions": "The first action applies the rule to the empty list. The zero-based index for a later call selects a prefix of length one more than the index.",
+      "dependencies": "Definition Four defines decision making by increment prefixes. The history under the rule is determined by that same prefix and its earlier actions.",
+      "hypotheses": "The admissible inputs have nonnegative increments. Any source rule on those prefixes can be extended arbitrarily to other real lists.",
+      "nonvacuity": "The empty prefix and every successive prefix of a finite eligible list are defined and yield Boolean actions.",
+      "quantifiers": "For a fixed price and rule, every call evaluates that same function on precisely the increments visible by that point.",
+      "scope_and_credit": "Schiavo’s determinism and horizon independence are retained, while the price is fixed when the rule is chosen.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The all-keep schedule exists at every horizon, and the comparison permits tied minimizers because each attains the same minimum cost.",
+      "clause": "offline-comparators",
+      "conclusion": "The minimum itself is an admissible comparator. Conversely an upper bound relative to the minimum implies the same bound relative to every comparator.",
+      "definitions": "The first Boolean and equal-length tail of Booleans encode the full vector of reset decisions for the session.",
+      "dependencies": "Definition Three proves the minimum exists by finiteness. Definition Four identifies loss against that minimum with the greatest loss against any schedule.",
+      "hypotheses": "Only schedules of the session’s horizon are compared. All such schedules, including each minimum-cost schedule, satisfy the length premise.",
+      "nonvacuity": "The finite set of action vectors is nonempty. Its real costs attain a minimum for each session and price.",
+      "quantifiers": "The comparator is universally quantified after the eligible input is fixed, with its initial and later actions chosen independently of the online rule.",
+      "scope_and_credit": "The unrestricted comparator is Schiavo’s offline optimum, with access to the entire session and freedom to reset at each call.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Three runs are included, and every larger finite run count is included. Histories and costs are evaluated through the final call.",
+      "clause": "additive-guarantee",
+      "conclusion": "Adding the comparator cost to the loss inequality gives the displayed upper bound on online cost, with equality allowed.",
+      "definitions": "The additive allowance multiplies the natural number of actual runs, cast to a real number, by that session’s fixed reset price.",
+      "dependencies": "The first question on page fifteen sets the allowance. The equivalence of the two cost comparisons follows from Definitions Three and Four.",
+      "hypotheses": "The price is positive, increments are nonnegative, and the run count is at least three. Mixed increases and decreases remain eligible.",
+      "nonvacuity": "The three increments zero, one and zero supply an eligible input, with every comparator of length four available on it.",
+      "quantifiers": "The guarantee applies to every eligible session and every valid comparator for each positive price and its chosen deterministic rule.",
+      "scope_and_credit": "This is Schiavo’s first question. The later questions concern a fixed threshold rule, a two-run competitive guarantee, and approximate runs, respectively.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "1873b20630ee33ee2dc966cd42db16282b8dbded7f24b673995f0ce7d07f5310",
+  "repository": "lean4human/L4H-20261211-045400-DD60-OneResetPricePerRunInRepeatedRentOrBuy",
+  "reviewer_operation": "site-review-eYrIWSHhGBLccRomUtrq4fE6_SNLsBam2MKVSVT0DMM",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The seven anchored clauses account for the price and rule quantifiers, the session domain, the run count, the cost and reset timing, the information available online, the comparison with the offline optimum and the exact additive guarantee. The frozen natural return type implements the run count in Definition Two, and the real cast appears only in the allowance. The scope is the first question on page fifteen of Vasco Schiavo’s first arXiv version.",
+  "source_digest": "49c7f426ef186a4f414fd0d42745f8425760b50c160c2089d13f3c995e61a3c7",
+  "target_id": "proposition"
+}
