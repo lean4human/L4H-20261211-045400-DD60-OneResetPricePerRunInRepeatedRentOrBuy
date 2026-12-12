@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every real reset price $K>0$, does there exist a single deterministic online rule $\\pi_K$ such that every finite session $S$ with $P=P(S)\\ge 3$ runs satisfies",
+      "id": "price-and-rule",
+      "lean_fragment": "  ∀ K : ℝ, 0 < K →\n    ∃ rule : List ℝ → Bool,\n      ∀ (increments : List ℝ), (∀ a ∈ increments, 0 ≤ a) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A session has $T\\ge 1$ calls and a schedule-independent sequence $(a_1,\\ldots,a_{T-1})$ of nonnegative real increments.",
+      "id": "session-domain",
+      "lean_fragment": "      ∀ (increments : List ℝ), (∀ a ∈ increments, 0 ≤ a) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A session has $T\\ge 1$ calls and a schedule-independent sequence $(a_1,\\ldots,a_{T-1})$ of nonnegative real increments. A run is a maximal contiguous block of equal increments. The empty sequence has zero runs. For a nonempty sequence the run count is\n$$P(S)=1+\\#\\{t\\in\\{2,\\ldots,T-1\\}:a_t\\ne a_{t-1}\\}.$$",
+      "id": "maximal-runs",
+      "lean_fragment": "  let runCount : List ℝ → ℕ := fun increments =>\n    match increments with\n    | [] => 0\n    | _ :: rest =>\n      (increments.zip rest).foldl\n        (fun (runs : ℕ) (rates : ℝ × ℝ) =>\n          runs + @ite ℕ (rates.1 = rates.2) (Classical.propDecidable _) 0 1) 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A schedule is $r=(r_1,\\ldots,r_T)\\in\\{0,1\\}^T$, where $r_t=1$ means reset at call $t$. The incoming history and total cost are\n$$h_1=0,\\qquad h_{t+1}=(1-r_t)h_t+a_t\\quad(1\\le t<T),\\qquad C_r(S)=\\sum_{t=1}^T(h_t+r_t K).$$",
+      "id": "cost-and-reset-timing",
+      "lean_fragment": "  let bill := fun (K history : ℝ) (reset : Bool) =>\n    history + (if reset then K else 0)\n  let sessionCost := fun (K : ℝ) (increments : List ℝ)\n      (first : Bool) (later : List Bool) =>\n    bill K 0 first +\n      (increments.zip later).foldr\n        (fun (step : ℝ × Bool) (remaining : ℝ → ℝ) (carry : ℝ) =>\n          let history := carry + step.1\n          bill K history step.2 + remaining (if step.2 then 0 else history))\n        (fun _ : ℝ => 0) 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each call pays the full incoming history, including on a reset or on the final call. After payment, the reset clears that history and the increment is appended if there is another call. The rule uses only the visible prefix $(a_1,\\ldots,a_{t-1})$ to choose $r_t$, with the empty prefix at the first call. It can depend on $K$. It receives no advance information about the horizon or the runs.",
+      "id": "online-prefix",
+      "lean_fragment": "  let actions := fun (rule : List ℝ → Bool) (increments : List ℝ) =>\n    List.ofFn fun i : Fin increments.length => rule (increments.take (i.val + 1))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Here $r^{\\pi_K}$ is the schedule induced by the rule, and $r^\\star$ is any minimum-cost schedule chosen with hindsight. The same rule must meet the bound for all eligible sessions and all their run counts.",
+      "id": "offline-comparators",
+      "lean_fragment": "          ∀ (first : Bool) (later : List Bool), later.length = increments.length →\n            sessionCost K increments (rule []) (actions rule increments) ≤\n              sessionCost K increments first later + (P : ℝ) * K",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every real reset price $K>0$, does there exist a single deterministic online rule $\\pi_K$ such that every finite session $S$ with $P=P(S)\\ge 3$ runs satisfies\n$$C_{r^{\\pi_K}}(S)-C_{r^\\star}(S)\\le P K?$$\nHere $r^{\\pi_K}$ is the schedule induced by the rule, and $r^\\star$ is any minimum-cost schedule chosen with hindsight. The same rule must meet the bound for all eligible sessions and all their run counts.",
+      "id": "additive-guarantee",
+      "lean_fragment": "        let P := runCount increments\n        3 ≤ P →\n          ∀ (first : Bool) (later : List Bool), later.length = increments.length →\n            sessionCost K increments (rule []) (actions rule increments) ≤\n              sessionCost K increments first later + (P : ℝ) * K",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-822d99a60c8b26357c52b33c45dfa835bf009a02",
+  "reading": {
+    "en": {
+      "contribution": "The formal proposition encodes the incoming-history cost and deterministic prefix rule for the first open question. It expresses the additive guarantee by comparison with every schedule of the same session, which includes a schedule of minimum cost.",
+      "credit": "Vasco Schiavo posed the question in the first arXiv version. His main theorem concerns the ordinary threshold rule, and his fifteenth theorem gives a separate guarantee for a rule that resets at decreases.",
+      "motivation": "The sharp general guarantee for the ordinary threshold rule charges up to two reset prices for each change after the initial run. The paper asks whether a single online policy can lower the guarantee to one reset price per run over sessions with at least three runs.",
+      "statement": "For every real reset price $K>0$, does there exist a single deterministic online rule $\\pi_K$ such that every finite session $S$ with $P=P(S)\\ge 3$ runs satisfies\n$$C_{r^{\\pi_K}}(S)-C_{r^\\star}(S)\\le P K?$$\nHere $r^{\\pi_K}$ is the schedule induced by the rule, and $r^\\star$ is any minimum-cost schedule chosen with hindsight. The same rule must meet the bound for all eligible sessions and all their run counts.",
+      "title": "One reset price per run in repeated rent-or-buy"
+    },
+    "zh": {
+      "contribution": "形式化命题按第一问定义传入历史量的费用和只读前缀的确定性规则。它把事后最优比较写成对同一会话所有调度的比较，其中包含达到最低成本的调度。",
+      "credit": "Vasco Schiavo 在论文的 arXiv 第一版提出此问。他的主定理给出普通阈值规则的界，定理十五另给出在增量下降时重置的规则所满足的保证。",
+      "motivation": "普通阈值规则的最优一般保证，在首段之后的每次变化最多计入两份重置价格。论文询问是否有一条在线规则，在所有至少三段的会话中把这个保证降到每段一份重置价格。",
+      "statement": "对每个实数重置价格 $K>0$，是否存在一条确定性在线规则 $\\pi_K$，使得每个具有 $P=P(S)\\ge 3$ 段的有限会话 $S$ 都满足\n$$C_{r^{\\pi_K}}(S)-C_{r^\\star}(S)\\le P K?$$\n其中 $r^{\\pi_K}$ 是该规则产生的调度，$r^\\star$ 是预先知道整个会话时选出的任一成本最小调度。对所有满足条件的会话及其段数，都必须使用同一条规则。",
+      "title": "重复租买中每段一个重置价格的加性界"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-045400-DD60-OneResetPricePerRunInRepeatedRentOrBuy",
+  "review_scope": {
+    "boundary_cases": "The empty increment list has zero runs, a nonempty constant list has one run, and the guarantee starts at three runs. The first and last calls are both billed under the stated timing.",
+    "correspondence": {
+      "conclusion": "For each fixed price there exists one deterministic prefix rule whose cost is at most the offline minimum plus the number of runs times the price.",
+      "correspondence": "The finite nonempty set of action vectors contains an offline minimizer. Quantifying over all action vectors is therefore equivalent to comparing with the offline minimum.",
+      "definitions": "Definitions Two through Four give finite nonnegative increment lists, maximal constant runs, reset schedules, incoming histories, full costs and deterministic prefix rules.",
+      "hypotheses": "The reset price is positive, the growth sequence is independent of the schedule and has nonnegative real entries, and the session has at least three runs.",
+      "reviewer": "site-review-eYrIWSHhGBLccRomUtrq4fE6_SNLsBam2MKVSVT0DMM",
+      "scope": "The single rule chosen for a price covers all eligible run counts and all patterns of increases and decreases. The original question permits either a proof or a disproof of this existence claim.",
+      "source_statement": "Vasco Schiavo asks in the first of four open questions at the end of Section Five, subsection B, whether some rule loses at most one reset price per run on every session with at least three runs."
+    },
+    "dependencies": "The statement uses the source model in Definitions Two through Four and real arithmetic and finite list operations from Mathlib. The correspondence uses existence of a minimum over finitely many schedules.",
+    "domains": "Prices, increments, histories and costs are real. The horizon and the number of runs are natural numbers. Each call uses a Boolean reset decision.",
+    "nonvacuity": "A positive price together with the increment list consisting of zero, one and zero gives an eligible four-call session. The all-keep vector is an admissible comparator.",
+    "preparer": "site-publication-822d99a60c8b26357c52b33c45dfa835bf009a02",
+    "reviewer": "site-review-eYrIWSHhGBLccRomUtrq4fE6_SNLsBam2MKVSVT0DMM",
+    "source_sha256": "49c7f426ef186a4f414fd0d42745f8425760b50c160c2089d13f3c995e61a3c7",
+    "target_digest": "407f4afc4a5281977f25387d1e50479dede9e0281173555e4fbfecc7eadaaca2"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Vasco Schiavo"
+    ],
+    "locator": "First of four open questions at the end of Section Five, subsection B, on PDF page fifteen. Model in Definitions Two through Four in Section Two, on PDF pages three and four.",
+    "path": "README.md",
+    "prior_credit": "Vasco Schiavo posed the question. His main theorem gives the sharp bound for the ordinary threshold rule, and Theorem Fifteen gives a bound for the drop-aware rule that charges increases and decreases differently. Vasco Schiavo 提出此问，并在主定理中给出普通阈值规则的最优加性界，在定理十五中证明分别计入增量上升和下降的界。",
+    "revision": "822d99a60c8b26357c52b33c45dfa835bf009a02",
+    "sha256": "49c7f426ef186a4f414fd0d42745f8425760b50c160c2089d13f3c995e61a3c7"
+  },
+  "source_digest": "49c7f426ef186a4f414fd0d42745f8425760b50c160c2089d13f3c995e61a3c7",
+  "sources": {
+    "README.md": {
+      "sha256": "49c7f426ef186a4f414fd0d42745f8425760b50c160c2089d13f3c995e61a3c7"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  let bill := fun (K history : ℝ) (reset : Bool) =>\n    history + (if reset then K else 0)\n  let sessionCost := fun (K : ℝ) (increments : List ℝ)\n      (first : Bool) (later : List Bool) =>\n    bill K 0 first +\n      (increments.zip later).foldr\n        (fun (step : ℝ × Bool) (remaining : ℝ → ℝ) (carry : ℝ) =>\n          let history := carry + step.1\n          bill K history step.2 + remaining (if step.2 then 0 else history))\n        (fun _ : ℝ => 0) 0\n  let actions := fun (rule : List ℝ → Bool) (increments : List ℝ) =>\n    List.ofFn fun i : Fin increments.length => rule (increments.take (i.val + 1))\n  let runCount : List ℝ → ℕ := fun increments =>\n    match increments with\n    | [] => 0\n    | _ :: rest =>\n      (increments.zip rest).foldl\n        (fun (runs : ℕ) (rates : ℝ × ℝ) =>\n          runs + @ite ℕ (rates.1 = rates.2) (Classical.propDecidable _) 0 1) 1\n  ∀ K : ℝ, 0 < K →\n    ∃ rule : List ℝ → Bool,\n      ∀ (increments : List ℝ), (∀ a ∈ increments, 0 ≤ a) →\n        let P := runCount increments\n        3 ≤ P →\n          ∀ (first : Bool) (later : List Bool), later.length = increments.length →\n            sessionCost K increments (rule []) (actions rule increments) ≤\n              sessionCost K increments first later + (P : ℝ) * K\n",
+    "state": "preparing",
+    "target_digest": "407f4afc4a5281977f25387d1e50479dede9e0281173555e4fbfecc7eadaaca2"
+  },
+  "target_id": "proposition"
+}
