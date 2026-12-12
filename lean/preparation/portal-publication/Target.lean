@@ -13,7 +13,7 @@ def wishpool_target_prop : Prop :=
         (fun _ : ℝ => 0) 0
   let actions := fun (rule : List ℝ → Bool) (increments : List ℝ) =>
     List.ofFn fun i : Fin increments.length => rule (increments.take (i.val + 1))
-  let runCount := fun (increments : List ℝ) =>
+  let runCount : List ℝ → ℕ := fun increments =>
     match increments with
     | [] => 0
     | _ :: rest =>
